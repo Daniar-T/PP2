@@ -1,0 +1,9 @@
+{
+    "sound": true,
+    "car_color": [
+        30,
+        120,
+        255
+    ],
+    "difficulty": "easy"
+}
