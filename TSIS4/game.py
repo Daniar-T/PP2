@@ -29,7 +29,7 @@ FOOD_TYPES = [
     {"label": "Star", "value": 5, "colour": YELLOW, "weight": 5, "lifetime": 2000},
 ]
 
-MAX_FOOD = 4
+MAX_FOOD = 7
 FOOD_SPAWN_MS = 2500
 POWERUP_SPAWN_MS = 9000
 POWERUP_LIFETIME_MS = 8000
@@ -137,11 +137,6 @@ def run_game(screen, settings, personal_best):
             occupied.add(powerup["pos"])
         return occupied
 
-    def spawn_food():
-        pos = random_free_cell(occupied_cells())
-        if pos is not None:
-            foods.append(Food(pos, weighted_choice(FOOD_TYPES)))
-
     def make_obstacles():
         """Place level obstacles away from the snake and its nearby escape cells."""
         safe = set(snake.body)
@@ -158,8 +153,7 @@ def run_game(screen, settings, personal_best):
         random.shuffle(candidates)
         return set(candidates[:min(8 + level, 30)])
 
-    for _ in range(2):
-        spawn_food()
+
 
     running = True
     can_turn = True
@@ -271,6 +265,14 @@ def run_game(screen, settings, personal_best):
             if food.expired(now):
                 foods.remove(food)
 
+        # Food respawn
+        if now - last_food_spawn >= FOOD_SPAWN_MS:
+            if len(foods) < MAX_FOOD:
+                pos = random_free_cell(occupied_cells())
+                if pos is not None:
+                    foods.append(Food(pos, weighted_choice(FOOD_TYPES)))
+
+            last_food_spawn = now
 
         # At most one power-up is on the board at a time.
         if powerup is None and now - last_powerup_spawn >= POWERUP_SPAWN_MS:
